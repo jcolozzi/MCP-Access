@@ -1927,6 +1927,18 @@ class GraphBuilder:
             if ctrl:
                 meta["controlName"] = ctrl
             is_event = bool(_EVENT_PROP_RE.match(prop))
+            if prop == "NavigationTargetName":
+                target_id = (self._resolve_named("form", value)
+                             or self._resolve_named("report", value))
+                if target_id:
+                    self.add_edge(owner_id, target_id, where, "navigation-target",
+                                  "to", {**meta, "name": value})
+                else:
+                    self._warn_missing(owner_id, "form or report", value, where)
+                continue
+            if prop == "NavigationWhereClause":
+                self._link_object_refs(owner_id, value, meta)
+                continue
             if value.startswith("="):
                 self._link_function_calls(
                     owner_id, value, where,

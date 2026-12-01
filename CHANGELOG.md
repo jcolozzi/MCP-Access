@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.74
+
+**Navigation forms in the dependency graph.** Fork-only; no new tools (still
+**71**). Builds on upstream v0.7.66, which made navigation buttons visible to
+the control parser.
+
+### Added
+
+- **`navigation-target` edges**: a NavigationButton links to the form (or
+  report) named in its `NavigationTargetName`, with the button in
+  `meta.controlName`. A form opened only from a navigation form no longer
+  looks like an orphan, and `impact` on it now lists the navigation form. A
+  target that doesn't exist is reported by `broken` as a `MissingReference`.
+- `Forms!frm!ctl` references in a button's `NavigationWhereClause` become
+  `form-reference` edges.
+
 ## 0.7.73
 
 Merges upstream unmateria **v0.7.66** (navigation forms, MIT license) into

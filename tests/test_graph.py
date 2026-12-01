@@ -1286,3 +1286,61 @@ def test_read_column_refuses_non_access_links_and_is_off_by_default():
     assert gb._reads_only_access("SELECT * FROM tLocal INNER JOIN tBack ON 1=1")
     assert not gb._reads_only_access("SELECT * FROM tLocal, tSql")
     assert gb._read_column("tLocal") is None  # read_data is off
+
+
+# ---------------------------------------------------------------------------
+# navigation forms
+# ---------------------------------------------------------------------------
+
+# Shape of a real Access 2016 navigation-form export (see test_parse_controls.py):
+# buttons sit inside the NavigationControl through an anonymous Begin.
+NAV_FORM_TEXT = "\n".join([
+    "Version =21",
+    "Begin Form",
+    "    Begin Section",
+    '        Name ="Detail"',
+    "        Begin",
+    "            Begin NavigationControl",
+    '                Name ="navMain"',
+    '                NavigationSubform ="NavigationSubform"',
+    "                Begin",
+    "                    Begin NavigationButton",
+    '                        Name ="nbOrders"',
+    '                        NavigationTargetName ="frmOrders"',
+    "                        NavigationTargetType =32768",
+    '                        NavigationWhereClause ="[CustomerID]=[Forms]![frmMain]![cboCust]"',
+    "                    End",
+    "                    Begin NavigationButton",
+    '                        Name ="nbSales"',
+    '                        NavigationTargetName ="rptSales"',
+    "                    End",
+    "                    Begin NavigationButton",
+    '                        Name ="nbOld"',
+    '                        NavigationTargetName ="frmRetired"',
+    "                    End",
+    "                End",
+    "            End",
+    "            Begin Subform",
+    '                Name ="NavigationSubform"',
+    "            End",
+    "        End",
+    "    End",
+    "End",
+])
+
+
+def test_navigation_buttons_link_to_the_objects_they_open(tmp_path):
+    gb = _builder_with("form:frmNav", "form:frmOrders", "report:rptSales",
+                       "form:frmMain")
+    gb._analyze_properties("form:frmNav", NAV_FORM_TEXT, None)
+    targets = {(e["to"], e["meta"]["controlName"])
+               for e in _edges(gb, "navigation-target")}
+    assert targets == {("form:frmOrders", "nbOrders"), ("report:rptSales", "nbSales")}
+    [ref] = _edges(gb, "form-reference")
+    assert ref["to"] == "form:frmMain" and ref["meta"]["targetControl"] == "cboCust"
+    assert [(w["meta"]["target"], w["meta"]["via"]) for w in _missing(gb)] == [
+        ("frmRetired", "nbOld.NavigationTargetName")]
+    # A form opened only from a navigation button is not an orphan.
+    path = _save(gb, tmp_path)
+    orphans = ac_graph_query("orphans", graph_path=path)["by_group"].get("form", [])
+    assert "frmOrders" not in orphans
