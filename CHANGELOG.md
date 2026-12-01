@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.7.73
+
+Merges upstream unmateria **v0.7.66** (navigation forms, MIT license) into
+this graph-enabled fork. No new tools (still **71**). The dependency graph is
+untouched.
+
+### Fixed
+
+- **Navigation buttons are no longer invisible** (upstream v0.7.66).
+  `NavigationControl` is now a container, so its `NavigationButton`s appear in
+  `access_list_controls`, `access_get_control` and the lint, each with
+  `parent=<navigation control>`.
+- `access_find_usages` and `access_search_controls` search
+  `NavigationTargetName` and `NavigationWhereClause`.
+- `access_create_control` / `access_manage_tab_order` report the right
+  `type_name` for navigation controls/buttons and web browsers (COM's
+  `AcControlType` numbering diverges from SaveAsText above 123).
+
+### Added
+
+- `access_tips('controls')` explains how to build a navigation form.
+- MIT `LICENSE` file (upstream, issue #43).
+
 ## 0.7.72
 
 Merges upstream unmateria **v0.7.65** (Access session lifecycle, PR #42 by
